@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Eb7gns2DncDvgvMO1WtAe"
+uri = "file://artifacts/fittsouls/public/hero-bg.png"
+type = "image"
+title = "Hero fitness background"
+
+[[generated]]
+id = "KJg0ox468dbs5T16eRCXY"
+uri = "file://artifacts/fittsouls/public/trainer-bio.png"
+type = "image"
+title = "Personal trainer bio portrait"

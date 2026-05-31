@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Fittsouls fitness website API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: exercises
+    description: Exercise library operations
+  - name: categories
+    description: Exercise category operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,107 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all exercise categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /exercises:
+    get:
+      operationId: listExercises
+      tags: [exercises]
+      summary: List exercises with optional category filter
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+        - name: difficulty
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+            enum: ["beginner", "intermediate", "advanced", null]
+      responses:
+        "200":
+          description: List of exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exercise"
+
+  /exercises/{id}:
+    get:
+      operationId: getExercise
+      tags: [exercises]
+      summary: Get a single exercise by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exercise details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exercise"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /exercises/featured:
+    get:
+      operationId: getFeaturedExercises
+      tags: [exercises]
+      summary: Get featured exercises for homepage
+      responses:
+        "200":
+          description: Featured exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exercise"
+
+  /stats:
+    get:
+      operationId: getSiteStats
+      tags: [exercises]
+      summary: Get site statistics (counts per category, total exercises)
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +138,75 @@ components:
       required:
         - status
 
+    Category:
+      type: object
+      required: [id, name, slug, icon, exerciseCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        icon:
+          type: string
+        exerciseCount:
+          type: integer
+
+    Exercise:
+      type: object
+      required: [id, name, categoryId, categoryName, difficulty, muscleGroups, description, steps, duration, imageUrl]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        muscleGroups:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        duration:
+          type: string
+        imageUrl:
+          type: string
+        isFeatured:
+          type: boolean
+
+    SiteStats:
+      type: object
+      required: [totalExercises, totalCategories, breakdown]
+      properties:
+        totalExercises:
+          type: integer
+        totalCategories:
+          type: integer
+        breakdown:
+          type: array
+          items:
+            type: object
+            required: [category, count]
+            properties:
+              category:
+                type: string
+              count:
+                type: integer
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
