@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Fittsouls"
+version = "1.0.0"
+id = "artifacts/fittsouls"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19970
+
+[services.development]
+run = "pnpm --filter @workspace/fittsouls run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/fittsouls", "run", "build" ]
+publicDir = "artifacts/fittsouls/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19970"
+BASE_PATH = "/"
